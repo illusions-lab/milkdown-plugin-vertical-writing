@@ -76,9 +76,65 @@ export function verticalWriting(options: VerticalWritingOptions = {}): MilkdownP
       const root = ctx.get(rootCtx)
       if (!(root instanceof HTMLElement)) throw new Error('Milkdown root must be an HTMLElement')
 
+      let activeMode = mode.get()
+      let restoreScrollFrame: number | undefined
+
+      const isVertical = (writingMode: WritingMode) => writingMode !== 'horizontal-tb'
+
+      const readScrollProgress = (editor: HTMLElement, writingMode: WritingMode) => {
+        if (isVertical(writingMode)) {
+          const range = editor.scrollWidth - editor.clientWidth
+          if (range <= 0) return 0
+
+          // Browsers differ on whether vertical writing exposes a positive or
+          // negative scrollLeft range. Normalize either representation.
+          const physicalProgress = editor.scrollLeft < 0
+            ? Math.max(0, Math.min(1, 1 + editor.scrollLeft / range))
+            : Math.max(0, Math.min(1, editor.scrollLeft / range))
+
+          return writingMode === 'vertical-rl' ? 1 - physicalProgress : physicalProgress
+        }
+
+        const range = editor.scrollHeight - editor.clientHeight
+        return range > 0 ? Math.max(0, Math.min(1, editor.scrollTop / range)) : 0
+      }
+
+      const writeScrollProgress = (editor: HTMLElement, writingMode: WritingMode, progress: number) => {
+        if (isVertical(writingMode)) {
+          const range = editor.scrollWidth - editor.clientWidth
+          if (range > 0) {
+            const physicalProgress = writingMode === 'vertical-rl' ? 1 - progress : progress
+            editor.scrollLeft = physicalProgress * range
+          }
+        } else {
+          const range = editor.scrollHeight - editor.clientHeight
+          if (range > 0) editor.scrollTop = progress * range
+        }
+      }
+
       const updateRoot = () => {
+        const editor = root.querySelector<HTMLElement>('.editor')
+        const scrollProgress = editor ? readScrollProgress(editor, activeMode) : 0
+        const nextMode = mode.get()
+
+        if (restoreScrollFrame !== undefined) {
+          root.ownerDocument.defaultView?.cancelAnimationFrame(restoreScrollFrame)
+          restoreScrollFrame = undefined
+        }
+
         setWritingMode(root, mode.get())
         root.dataset.manuscriptGrid = String(manuscriptGrid.get())
+        activeMode = nextMode
+
+        if (editor) {
+          const restore = () => {
+            restoreScrollFrame = undefined
+            writeScrollProgress(editor, nextMode, scrollProgress)
+          }
+          const view = root.ownerDocument.defaultView
+          if (view) restoreScrollFrame = view.requestAnimationFrame(restore)
+          else restore()
+        }
       }
 
       const handleWheel = (event: WheelEvent) => {
@@ -102,6 +158,9 @@ export function verticalWriting(options: VerticalWritingOptions = {}): MilkdownP
         removeModeWatcher()
         removeGridWatcher()
         root.removeEventListener('wheel', handleWheel)
+        if (restoreScrollFrame !== undefined) {
+          root.ownerDocument.defaultView?.cancelAnimationFrame(restoreScrollFrame)
+        }
         root.classList.remove('milkdown-vertical-writing')
         delete root.dataset.writingMode
         delete root.dataset.manuscriptGrid
