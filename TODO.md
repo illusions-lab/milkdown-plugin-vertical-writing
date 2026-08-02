@@ -16,7 +16,7 @@ Build vertical writing and related editor presentation behavior as a standalone 
 - [x] Add browser-focused regression tests
 - [x] Add generated declarations and a build pipeline
 - [x] Add package metadata and publish workflow
-- [ ] Publish the first stable release
+- [x] Publish the first stable release
 
 ## Acceptance criteria
 
