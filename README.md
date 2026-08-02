@@ -1,72 +1,83 @@
 # @illusions-lab/milkdown-plugin-vertical-writing
 
-Vertical writing support for [Milkdown](https://milkdown.dev/) and ProseMirror-based editors.
+A presentation-only [Milkdown](https://milkdown.dev/) plugin for horizontal and vertical editor layout.
 
-> Early development: the public API is being stabilized. See the [roadmap](https://github.com/illusions-lab/milkdown-plugin-vertical-writing/issues) before relying on an unreleased feature.
+It supports `horizontal-tb`, `vertical-rl`, and `vertical-lr`, runtime mode switching, reading-direction scrolling in vertical modes, and an optional line-length limit. It does not change your Milkdown theme's colours, fonts, borders, or other visual design.
 
-## Goals
+## Install
 
-- Provide `vertical-rl` writing for Japanese and East Asian text.
-- Support runtime switching between horizontal and vertical modes.
-- Keep writing direction independent from document syntax and file formats.
-- Provide typography and layout styles that work with Milkdown's editor DOM.
+Install the plugin together with the Milkdown packages used by this minimal example:
 
-## Planned usage
-
-```ts
-import { verticalWriting } from "@illusions-lab/milkdown-plugin-vertical-writing";
-import "@illusions-lab/milkdown-plugin-vertical-writing/style.css";
-
-editor.use(verticalWriting({
-  mode: "vertical-rl",
-  lineLength: 40,
-}));
+```bash
+npm install @illusions-lab/milkdown-plugin-vertical-writing @milkdown/core @milkdown/preset-commonmark @milkdown/theme-nord
 ```
 
-The writing mode can be changed after the editor is created without rebuilding it:
+## Quick start
 
-```ts
-import { changeWritingMode } from "@illusions-lab/milkdown-plugin-vertical-writing";
+Add an editor mount point to the page:
 
-editor.action(changeWritingMode("vertical-lr"));
+```html
+<div id="editor"></div>
 ```
 
-Limit a line to the advance width of 40 full-width ideographic characters,
-or remove the limit at runtime:
+Then create Milkdown and explicitly import this package's CSS. The stylesheet is required for the layout behaviour; importing the JavaScript plugin alone is not enough.
 
 ```ts
-import { changeLineLength } from "@illusions-lab/milkdown-plugin-vertical-writing";
+import { Editor, rootCtx, defaultValueCtx } from '@milkdown/core';
+import { commonmark } from '@milkdown/preset-commonmark';
+import { nord } from '@milkdown/theme-nord';
+import { verticalWriting } from '@illusions-lab/milkdown-plugin-vertical-writing';
+import '@illusions-lab/milkdown-plugin-vertical-writing/style.css';
 
+await Editor.make()
+  .config((ctx) => {
+    ctx.set(rootCtx, '#editor');
+    ctx.set(defaultValueCtx, '# Hello, Milkdown!');
+  })
+  .use(nord) // Example theme; choose the theme your application needs.
+  .use(commonmark)
+  .use(verticalWriting({ mode: 'vertical-rl', lineLength: 40 }))
+  .create();
+```
+
+## API
+
+```ts
+type WritingMode = 'horizontal-tb' | 'vertical-rl' | 'vertical-lr';
+
+verticalWriting({ mode, lineLength });
+changeWritingMode(mode);
+changeLineLength(number | null);
+```
+
+`lineLength` is the maximum advance per line, expressed as full-width ideographic character units. Omit it or pass `null` to leave lines unconstrained. It must be a positive integer when provided.
+
+```ts
+import {
+  changeLineLength,
+  changeWritingMode,
+} from '@illusions-lab/milkdown-plugin-vertical-writing';
+
+editor.action(changeWritingMode('vertical-lr'));
 editor.action(changeLineLength(40));
 editor.action(changeLineLength(null));
 ```
 
-The browser may wrap Japanese punctuation earlier or later according to line-breaking
-rules. Half-width Latin text and inline Markdown nodes also do not each count as one
-full-width character.
+Changing the writing mode preserves the document, selection, and undo history. The plugin also restores the logical reading position after a mode change.
 
-The repository includes a debug page with a complete Markdown fixture. Run
-`npm run dev` and use its controls to try all three writing modes while keeping
-Milkdown's default visual styling.
+## Scope and limits
 
-## Scope
+- The plugin only uses CSS logical properties and `writing-mode` to arrange the editor. Your Milkdown theme remains responsible for visual styles.
+- It does not parse or support MDI, ruby, or tate-chu-yoko.
+- In vertical modes, a normal vertical wheel gesture is mapped to the horizontal reading direction. A nested region that can scroll vertically keeps its own scrolling first.
+- With `lineLength` enabled, images receive only a `max-inline-size` constraint. They are not stretched and keep their intrinsic aspect ratio.
+- Chromium, Firefox, and Safari are the browser support targets. Validate IME, selection, and other editing behaviour with your own theme and application context.
 
-This package owns writing direction, vertical typography, layout CSS, and related editor behavior. It does not parse MDI or Markdown syntax. For MDI document support, use `@illusions-lab/milkdown-plugin-mdi`.
+## Documentation
 
-## Development
-
-```bash
-npm install
-npm test
-npm run typecheck
-
-# Start the local Milkdown debug editor (imports src/ directly)
-npm run dev
-```
-
-## Contributing
-
-Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening an issue or pull request.
+- [English guide](https://illusions-lab.github.io/milkdown-plugin-vertical-writing/)
+- [日本語ガイド](https://illusions-lab.github.io/milkdown-plugin-vertical-writing/ja/)
+- [繁體中文指南](https://illusions-lab.github.io/milkdown-plugin-vertical-writing/zh-tw/)
 
 ## License
 

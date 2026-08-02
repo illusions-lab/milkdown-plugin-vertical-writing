@@ -1,18 +1,18 @@
 # Milkdown Vertical Writing
 
-Vertical writing support for Milkdown and ProseMirror-based editors.
+`@illusions-lab/milkdown-plugin-vertical-writing` is a presentation-only plugin for [Milkdown](https://milkdown.dev/). It lays out an existing Milkdown editor in `horizontal-tb`, `vertical-rl`, or `vertical-lr`.
 
-## What this package does
+## What it provides
 
-- Provides vertical writing modes such as `vertical-rl`.
-- Supports runtime switching between horizontal and vertical presentation.
-- Provides vertical typography and layout styles for the Milkdown editor DOM.
-- Keeps writing direction independent from Markdown and MDI parsing.
+- Runtime switching between the three writing modes.
+- Optional maximum line length in full-width ideographic character advances.
+- Vertical-mode wheel handling that follows the horizontal reading direction.
+- Logical scroll-position preservation when the writing mode changes.
 
-## What it does not do
+## What it does not provide
 
-This package does not parse MDI or Markdown syntax. Pair it with [`@illusions-lab/milkdown-plugin-mdi`](https://github.com/illusions-lab/milkdown-plugin-mdi) when you need MDI document support.
+- Theme styling: colours, fonts, borders, and visual design remain with Milkdown and your selected theme.
+- Document syntax: it does not parse or support MDI, ruby, or tate-chu-yoko.
+- An editor, theme, or Markdown preset. Bring the Milkdown packages your application uses.
 
-## Status
-
-The package is under active development. Check the [open TODO](https://github.com/illusions-lab/milkdown-plugin-vertical-writing/issues/1) for the implementation roadmap.
+Start with [Getting Started](/getting-started), then see [Writing Modes](/writing-modes) and the complete [API reference](/api).
