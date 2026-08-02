@@ -27,3 +27,11 @@ When a limit is active, an image receives only `max-inline-size`. It is not stre
 Chromium, Firefox, and Safari are the support targets. Browser behaviour around vertical text, IME composition, selection, and embedded content can still interact with your theme and application. Test those workflows in the browsers and configurations you ship.
 
 This plugin does not parse or support MDI, ruby, or tate-chu-yoko.
+
+## Live demo
+
+Switch the mode and line length to inspect the layout and scrolling direction:
+
+<ClientOnly>
+  <VerticalWritingDemo />
+</ClientOnly>

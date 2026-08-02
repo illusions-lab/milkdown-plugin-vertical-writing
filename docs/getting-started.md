@@ -58,3 +58,11 @@ editor.action(changeLineLength(null)); // Remove the limit.
 ```
 
 Mode changes preserve the document, current selection, and undo history. The plugin transfers the logical reading progress to the new layout.
+
+## Live demo
+
+Try the published package here before copying the example above:
+
+<ClientOnly>
+  <VerticalWritingDemo />
+</ClientOnly>

@@ -67,3 +67,11 @@ editor.action(changeLineLength(null));
 | `vertical-lr` | 縦書き。列は左から右へ進む。 |
 
 不正な mode、0 以下、または整数でない line length は、plugin または action の作成時に `TypeError` になります。
+
+## Live demo
+
+上で説明した writing mode と line length の動作を controls で試せます。
+
+<ClientOnly>
+  <VerticalWritingDemo locale="ja" />
+</ClientOnly>

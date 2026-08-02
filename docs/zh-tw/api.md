@@ -67,3 +67,11 @@ editor.action(changeLineLength(null));
 | `vertical-lr` | 直排，欄從左往右。 |
 
 不合法的 mode、非正數或非整數的 line length，會在建立 plugin 或 action 時拋出 `TypeError`。
+
+## Live demo
+
+可用 controls 試用上面說明的 writing mode 與 line length 行為。
+
+<ClientOnly>
+  <VerticalWritingDemo locale="zh-tw" />
+</ClientOnly>

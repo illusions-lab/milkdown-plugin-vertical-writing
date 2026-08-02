@@ -56,3 +56,11 @@ editor.action(changeLineLength(null)); // 移除限制
 ```
 
 切換 mode 時會保留文件、目前選取與 undo history，並將邏輯閱讀進度帶到新的排版。
+
+## Live demo
+
+複製上方範例前，可在此直接試用已發布的 package。
+
+<ClientOnly>
+  <VerticalWritingDemo locale="zh-tw" />
+</ClientOnly>

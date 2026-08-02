@@ -56,3 +56,11 @@ editor.action(changeLineLength(null)); // 制限を解除
 ```
 
 writing mode の変更では文書、選択、undo history を保持し、新しい組版でも論理的な読書位置を復元します。
+
+## Live demo
+
+上の例をコピーする前に、公開済み package をここで試せます。
+
+<ClientOnly>
+  <VerticalWritingDemo locale="ja" />
+</ClientOnly>

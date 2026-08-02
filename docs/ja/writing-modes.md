@@ -27,3 +27,11 @@
 Chromium、Firefox、Safari が support target です。縦書き、IME composition、選択、embedded content の挙動は theme やアプリケーションと相互作用します。出荷する browser と構成で必ず検証してください。
 
 MDI、ruby、tate-chu-yoko は解析もサポートもしません。
+
+## Live demo
+
+mode と行長を切り替えて、layout とスクロール方向を確認できます。
+
+<ClientOnly>
+  <VerticalWritingDemo locale="ja" />
+</ClientOnly>

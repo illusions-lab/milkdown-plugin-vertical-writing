@@ -67,3 +67,11 @@ The exported `WritingMode` type has exactly three legal values:
 | `vertical-lr` | Vertical lines, progressing left to right. |
 
 Invalid modes and non-positive or non-integer line lengths throw a `TypeError` when the plugin or action is created.
+
+## Live demo
+
+Use the controls to invoke the same writing-mode and line-length behaviour described above:
+
+<ClientOnly>
+  <VerticalWritingDemo />
+</ClientOnly>

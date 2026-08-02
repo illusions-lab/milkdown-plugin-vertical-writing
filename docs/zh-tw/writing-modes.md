@@ -27,3 +27,11 @@ plugin 只以 CSS `writing-mode` 與 logical properties 排版 Milkdown root 和
 Chromium、Firefox、Safari 是支援目標。直書、IME composition、選取與 embedded content 的行為仍可能與你的 theme 和應用程式互動；請在實際出貨的 browser 與設定中驗收。
 
 本 plugin 不解析或支援 MDI、ruby 或 tate-chu-yoko。
+
+## Live demo
+
+切換 mode 與行長，查看 layout 與捲動方向。
+
+<ClientOnly>
+  <VerticalWritingDemo locale="zh-tw" />
+</ClientOnly>
