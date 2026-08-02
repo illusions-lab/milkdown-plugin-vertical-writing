@@ -2,7 +2,7 @@
 
 Vertical writing support for [Milkdown](https://milkdown.dev/) and ProseMirror-based editors.
 
-> Early development: the public API is being stabilized. See the [roadmap](https://github.com/Iktahana/milkdown-plugin-vertical-writing/issues) before relying on an unreleased feature.
+> Early development: the public API is being stabilized. See the [roadmap](https://github.com/illusions-lab/milkdown-plugin-vertical-writing/issues) before relying on an unreleased feature.
 
 ## Goals
 
