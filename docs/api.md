@@ -7,7 +7,6 @@ type WritingMode = "horizontal-tb" | "vertical-rl" | "vertical-lr";
 
 interface VerticalWritingOptions {
   mode?: WritingMode;
-  manuscriptGrid?: boolean;
 }
 
 declare function verticalWriting(
@@ -15,9 +14,7 @@ declare function verticalWriting(
 ): MilkdownPlugin[];
 
 declare const writingModeCtx: SliceType<WritingMode, "writingMode">;
-declare const manuscriptGridCtx: SliceType<boolean, "manuscriptGrid">;
 declare function changeWritingMode(mode: WritingMode): (ctx: Ctx) => void;
-declare function changeManuscriptGrid(enabled: boolean): (ctx: Ctx) => void;
 ```
 
 ### Options
@@ -25,14 +22,12 @@ declare function changeManuscriptGrid(enabled: boolean): (ctx: Ctx) => void;
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `mode` | `"horizontal-tb" \| "vertical-rl" \| "vertical-lr"` | `"horizontal-tb"` | CSS writing mode applied to the editor root. |
-| `manuscriptGrid` | `boolean` | `false` | Enables the manuscript-grid presentation class. |
 
 All options are optional. Invalid values passed from JavaScript are rejected when `verticalWriting` is called.
 
 ```ts
 editor.use(verticalWriting({
   mode: 'vertical-rl',
-  manuscriptGrid: true,
 }));
 ```
 
@@ -47,18 +42,23 @@ Import it alongside the plugin:
 import '@illusions-lab/milkdown-plugin-vertical-writing/style.css';
 ```
 
+All writing modes use `min(72vh, 42rem)` as their default scroll viewport size.
+Hosts can override it without replacing the plugin stylesheet:
+
+```css
+.milkdown {
+  --milkdown-vertical-writing-viewport-size: 36rem;
+}
+```
+
 ## Runtime switching
 
 The plugin supports hot switching after the editor has been created. Use the exported action helpers with `editor.action`; the editor instance and document are preserved.
 
 ```ts
-import {
-  changeManuscriptGrid,
-  changeWritingMode,
-} from '@illusions-lab/milkdown-plugin-vertical-writing';
+import { changeWritingMode } from '@illusions-lab/milkdown-plugin-vertical-writing';
 
 editor.action(changeWritingMode('vertical-rl'));
-editor.action(changeManuscriptGrid(true));
 ```
 
 ## Debug page
@@ -69,4 +69,4 @@ buttons, and displays the current state. The
 page also links to the [GitHub repository](https://github.com/illusions-lab/milkdown-plugin-vertical-writing)
 and the [published documentation](https://illusions-lab.github.io/milkdown-plugin-vertical-writing/).
 
-`writingModeCtx` and `manuscriptGridCtx` are also exported for applications that need to read or update the Milkdown context directly.
+`writingModeCtx` is also exported for applications that need to read or update the Milkdown context directly.

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   readLogicalScrollProgress,
+  shouldHandleVerticalWheel,
   verticalWheelDelta,
   wheelDeltaToPixels,
   writeLogicalScrollProgress,
@@ -72,6 +73,14 @@ describe('logical scroll progress', () => {
 })
 
 describe('vertical wheel coordinates', () => {
+  it('maps only vertical-mode gestures whose vertical axis is dominant', () => {
+    expect(shouldHandleVerticalWheel('vertical-rl', 1, 40)).toBe(true)
+    expect(shouldHandleVerticalWheel('vertical-lr', 1, 40)).toBe(true)
+    expect(shouldHandleVerticalWheel('vertical-rl', 40, 1)).toBe(false)
+    expect(shouldHandleVerticalWheel('vertical-rl', 40, 40)).toBe(false)
+    expect(shouldHandleVerticalWheel('horizontal-tb', 0, 40)).toBe(false)
+  })
+
   it('moves forward in the physical direction of each vertical mode', () => {
     expect(verticalWheelDelta('vertical-rl', 40)).toBe(-40)
     expect(verticalWheelDelta('vertical-lr', 40)).toBe(40)

@@ -1,7 +1,8 @@
-import { rootCtx } from '@milkdown/core'
+import { editorViewCtx, EditorViewReady, rootDOMCtx } from '@milkdown/core'
 import { createSlice, type Ctx, type MilkdownPlugin } from '@milkdown/ctx'
 import {
   readLogicalScrollProgress,
+  shouldHandleVerticalWheel,
   verticalWheelDelta,
   wheelDeltaToPixels,
   writeLogicalScrollProgress,
@@ -13,39 +14,18 @@ export type { WritingMode } from './scroll'
 export interface VerticalWritingOptions {
   /** CSS writing mode applied to the Milkdown root. Defaults to `horizontal-tb`. */
   readonly mode?: WritingMode
-  /** Adds the manuscript-grid presentation class. Defaults to `false`. */
-  readonly manuscriptGrid?: boolean
 }
 
 /** The current writing mode. Update it through `editor.action` for hot switching. */
 export const writingModeCtx = createSlice<WritingMode>('horizontal-tb', 'writingMode')
 
-/** Whether the manuscript grid is enabled. Update it through `editor.action`. */
-export const manuscriptGridCtx = createSlice(false, 'manuscriptGrid')
-
 const writingModes: readonly WritingMode[] = ['horizontal-tb', 'vertical-rl', 'vertical-lr']
-
-const defaultOptions: Required<VerticalWritingOptions> = {
-  mode: 'horizontal-tb',
-  manuscriptGrid: false,
-}
 
 function validateWritingMode(mode: WritingMode): WritingMode {
   if (!writingModes.includes(mode as WritingMode)) {
     throw new TypeError(`Invalid writing mode: ${String(mode)}`)
   }
   return mode
-}
-
-function resolveOptions(options: VerticalWritingOptions): Required<VerticalWritingOptions> {
-  const mode = validateWritingMode(options.mode ?? defaultOptions.mode)
-  const manuscriptGrid = options.manuscriptGrid ?? defaultOptions.manuscriptGrid
-
-  if (typeof manuscriptGrid !== 'boolean') {
-    throw new TypeError('The manuscriptGrid option must be a boolean')
-  }
-
-  return { mode, manuscriptGrid }
 }
 
 export function setWritingMode(root: HTMLElement, mode: WritingMode): void {
@@ -58,65 +38,57 @@ export function changeWritingMode(mode: WritingMode): (ctx: Ctx) => void {
   return (ctx) => ctx.set(writingModeCtx, validatedMode)
 }
 
-/** Create an editor action that toggles the manuscript grid without rebuilding Milkdown. */
-export function changeManuscriptGrid(enabled: boolean): (ctx: Ctx) => void {
-  if (typeof enabled !== 'boolean') {
-    throw new TypeError('The manuscriptGrid value must be a boolean')
-  }
-  return (ctx) => ctx.set(manuscriptGridCtx, enabled)
-}
-
 export function verticalWriting(options: VerticalWritingOptions = {}): MilkdownPlugin[] {
-  const resolvedOptions = resolveOptions(options)
+  const initialMode = validateWritingMode(options.mode ?? 'horizontal-tb')
 
   const plugin: MilkdownPlugin = (ctx) => {
-    ctx.inject(writingModeCtx, resolvedOptions.mode)
-    ctx.inject(manuscriptGridCtx, resolvedOptions.manuscriptGrid)
+    ctx.inject(writingModeCtx, initialMode)
 
     const mode = ctx.use(writingModeCtx)
-    const manuscriptGrid = ctx.use(manuscriptGridCtx)
 
-    // Configuration callbacks run after plugin functions are prepared. Resolve
-    // rootCtx here, inside the handler, so applications can configure a custom
-    // editor root before this plugin touches the DOM.
     return async () => {
-      const root = ctx.get(rootCtx)
-      if (!(root instanceof HTMLElement)) throw new Error('Milkdown root must be an HTMLElement')
+      await ctx.wait(EditorViewReady)
+
+      // Milkdown resolves selector strings, Nodes, and null roots before
+      // EditorViewReady. Work with its actual container instead of duplicating
+      // rootCtx resolution here.
+      const root = ctx.get(rootDOMCtx)
+      if (!root) throw new Error('Milkdown root DOM is unavailable')
+      const editor = ctx.get(editorViewCtx).dom
 
       let activeMode = mode.get()
+      let pendingScrollProgress: number | undefined
       let restoreScrollFrame: number | undefined
 
       const updateRoot = () => {
-        const editor = root.querySelector<HTMLElement>('.editor')
-        const scrollProgress = editor ? readLogicalScrollProgress(editor, activeMode) : 0
         const nextMode = mode.get()
+        const scrollProgress = pendingScrollProgress
+          ?? readLogicalScrollProgress(editor, activeMode)
 
         if (restoreScrollFrame !== undefined) {
           root.ownerDocument.defaultView?.cancelAnimationFrame(restoreScrollFrame)
           restoreScrollFrame = undefined
         }
 
-        setWritingMode(root, mode.get())
-        root.dataset.manuscriptGrid = String(manuscriptGrid.get())
+        setWritingMode(root, nextMode)
         activeMode = nextMode
 
-        if (editor) {
-          const restore = () => {
-            restoreScrollFrame = undefined
-            writeLogicalScrollProgress(editor, nextMode, scrollProgress)
-          }
-          const view = root.ownerDocument.defaultView
-          if (view) restoreScrollFrame = view.requestAnimationFrame(restore)
-          else restore()
+        pendingScrollProgress = scrollProgress
+        const restore = () => {
+          restoreScrollFrame = undefined
+          writeLogicalScrollProgress(editor, nextMode, scrollProgress)
+          pendingScrollProgress = undefined
         }
+        const view = root.ownerDocument.defaultView
+        if (view) restoreScrollFrame = view.requestAnimationFrame(restore)
+        else restore()
       }
 
       const handleWheel = (event: WheelEvent) => {
         const writingMode = mode.get()
-        if (writingMode === 'horizontal-tb' || event.deltaX !== 0 || event.deltaY === 0) return
+        if (!shouldHandleVerticalWheel(writingMode, event.deltaX, event.deltaY)) return
 
-        const editor = root.querySelector<HTMLElement>('.editor')
-        if (!editor || editor.scrollWidth <= editor.clientWidth) return
+        if (editor.scrollWidth <= editor.clientWidth) return
 
         const view = root.ownerDocument.defaultView
         const computedLineHeight = view
@@ -131,21 +103,18 @@ export function verticalWriting(options: VerticalWritingOptions = {}): MilkdownP
 
       root.classList.add('milkdown-vertical-writing')
       updateRoot()
-      root.addEventListener('wheel', handleWheel, { passive: false })
+      editor.addEventListener('wheel', handleWheel, { passive: false })
       const removeModeWatcher = mode.on(updateRoot)
-      const removeGridWatcher = manuscriptGrid.on(updateRoot)
 
       return () => {
         removeModeWatcher()
-        removeGridWatcher()
-        root.removeEventListener('wheel', handleWheel)
+        editor.removeEventListener('wheel', handleWheel)
         if (restoreScrollFrame !== undefined) {
           root.ownerDocument.defaultView?.cancelAnimationFrame(restoreScrollFrame)
         }
         root.classList.remove('milkdown-vertical-writing')
         delete root.dataset.writingMode
-        delete root.dataset.manuscriptGrid
-        ctx.remove(writingModeCtx).remove(manuscriptGridCtx)
+        ctx.remove(writingModeCtx)
       }
     }
   }

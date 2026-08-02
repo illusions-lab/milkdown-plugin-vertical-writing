@@ -1,24 +1,14 @@
 /* Writing-mode and layout support only. Visual styling remains Milkdown's. */
 .milkdown-vertical-writing .editor {
-  box-sizing: border-box;
   writing-mode: var(--writing-mode, horizontal-tb);
-  min-block-size: 24rem;
-  padding-block: 2rem;
-  padding-inline: 2rem;
-  outline: none;
-  line-height: 1.9;
   text-orientation: mixed;
-  overflow-wrap: anywhere;
 }
 
 .milkdown-vertical-writing[data-writing-mode="horizontal-tb"] .editor {
   --writing-mode: horizontal-tb;
-  /* Give the horizontal editor a viewport so the mouse wheel can scroll it. */
-  block-size: min(72vh, 42rem);
-  min-block-size: 24rem;
+  box-sizing: border-box;
+  block-size: var(--milkdown-vertical-writing-viewport-size, min(72vh, 42rem));
   max-block-size: 100%;
-  min-inline-size: 100%;
-  /* Keep both axes available for mouse wheels and trackpad gestures. */
   overflow-x: auto;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -34,10 +24,9 @@
 
 .milkdown-vertical-writing[data-writing-mode="vertical-rl"] .editor,
 .milkdown-vertical-writing[data-writing-mode="vertical-lr"] .editor {
-  /* The inline axis is the physical height in vertical writing. */
+  box-sizing: border-box;
   block-size: 100%;
-  inline-size: min(72vh, 42rem);
-  min-inline-size: 24rem;
+  inline-size: var(--milkdown-vertical-writing-viewport-size, min(72vh, 42rem));
   max-inline-size: 100%;
   overflow-x: auto;
   overflow-y: hidden;
@@ -45,53 +34,8 @@
   scrollbar-gutter: stable;
 }
 
-.milkdown-vertical-writing .editor > * {
-  max-inline-size: 72ch;
-}
-
-.milkdown-vertical-writing .editor h1,
-.milkdown-vertical-writing .editor h2,
-.milkdown-vertical-writing .editor h3,
-.milkdown-vertical-writing .editor h4,
-.milkdown-vertical-writing .editor h5,
-.milkdown-vertical-writing .editor h6,
-.milkdown-vertical-writing .editor p,
-.milkdown-vertical-writing .editor ul,
-.milkdown-vertical-writing .editor ol,
-.milkdown-vertical-writing .editor blockquote,
-.milkdown-vertical-writing .editor pre,
-.milkdown-vertical-writing .editor table {
-  margin-block: 0 1em;
-  margin-inline: 0;
-}
-
-.milkdown-vertical-writing .editor ul,
-.milkdown-vertical-writing .editor ol {
-  padding-inline-start: 1.5em;
-}
-
-.milkdown-vertical-writing .editor blockquote {
-  padding-inline-start: 1em;
-}
-
-.milkdown-vertical-writing .editor pre {
-  max-inline-size: none;
+.milkdown-vertical-writing[data-writing-mode="vertical-rl"] .editor pre,
+.milkdown-vertical-writing[data-writing-mode="vertical-lr"] .editor pre {
   overflow: auto;
-  white-space: pre;
   writing-mode: horizontal-tb;
-}
-
-.milkdown-vertical-writing .editor img {
-  display: block;
-  max-inline-size: 100%;
-  max-block-size: 24rem;
-  object-fit: contain;
-}
-
-.milkdown-vertical-writing .editor hr {
-  margin-block: 1.5em;
-}
-
-.milkdown-vertical-writing .editor p:empty::after {
-  content: "\00a0";
 }

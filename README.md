@@ -19,7 +19,6 @@ import "@illusions-lab/milkdown-plugin-vertical-writing/style.css";
 
 editor.use(verticalWriting({
   mode: "vertical-rl",
-  manuscriptGrid: false,
 }));
 ```
 

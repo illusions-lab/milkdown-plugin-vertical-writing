@@ -56,6 +56,15 @@ export function verticalWheelDelta(mode: Exclude<WritingMode, 'horizontal-tb'>, 
   return mode === 'vertical-rl' ? -delta : delta
 }
 
+/** Let the dominant physical axis decide between native and mapped scrolling. */
+export function shouldHandleVerticalWheel(
+  mode: WritingMode,
+  deltaX: number,
+  deltaY: number,
+): mode is Exclude<WritingMode, 'horizontal-tb'> {
+  return mode !== 'horizontal-tb' && deltaY !== 0 && Math.abs(deltaY) > Math.abs(deltaX)
+}
+
 /** Normalize WheelEvent deltas to CSS pixels across browser delta modes. */
 export function wheelDeltaToPixels(
   delta: number,

@@ -16,4 +16,3 @@ button[data-active="true"] { color: white; background: #3c5a87; border-color: #3
 #status { min-height: 1.5em; color: #526176; font-size: 0.9rem; }
 #status[data-error="true"] { color: #b42318; }
 #editor { border: 1px solid #c6d0dc; border-radius: 0.5rem; background: white; box-shadow: 0 8px 24px #23324a18; }
-.milkdown .editor { box-sizing: border-box; }

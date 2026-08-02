@@ -116,11 +116,10 @@ import { verticalWriting } from '../src/index'
 
 const editor = Editor.make()
   .config((ctx) => {
-    ctx.set(rootCtx, document.querySelector('#editor'))
+    ctx.set(rootCtx, '#editor')
   })
   .use(verticalWriting({
     mode: 'vertical-rl',
-    manuscriptGrid: true,
   }))
 
 await editor.create()
@@ -240,4 +239,3 @@ console.log(message, mode)
 ## Reference Definitions
 
 [docs]: https://github.com/illusions-lab/milkdown-plugin-vertical-writing/tree/main/docs "Project documentation"
-
