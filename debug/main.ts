@@ -11,6 +11,16 @@ import markdown from './content.md?raw'
 import '../src/style.css'
 import './style.css'
 
+const initialMode: WritingMode = 'vertical-rl'
+const lineLengthEnabled = document.querySelector<HTMLInputElement>('#line-length-enabled')
+const lineLengthInput = document.querySelector<HTMLInputElement>('#line-length')
+const inputLineLength = lineLengthInput?.valueAsNumber
+const initialLineLength = inputLineLength !== undefined
+  && Number.isInteger(inputLineLength)
+  && inputLineLength > 0
+  ? inputLineLength
+  : 40
+
 const editor = Editor.make()
   .config((ctx) => {
     ctx.set(rootCtx, '#editor')
@@ -18,7 +28,7 @@ const editor = Editor.make()
   })
   .config(nord)
   .use(commonmark)
-  .use(verticalWriting({ mode: 'vertical-rl', lineLength: 40 }))
+  .use(verticalWriting({ mode: initialMode, lineLength: initialLineLength }))
 
 const showError = (error: unknown) => {
   const status = document.querySelector<HTMLElement>('#status')
@@ -31,14 +41,12 @@ const showError = (error: unknown) => {
 
 editor.create().then(() => {
   const status = document.querySelector<HTMLElement>('#status')
-  const lineLengthEnabled = document.querySelector<HTMLInputElement>('#line-length-enabled')
-  const lineLengthInput = document.querySelector<HTMLInputElement>('#line-length')
-  let activeMode: WritingMode = 'vertical-rl'
-  let activeLineLength: number | null = 40
+  let activeMode: WritingMode = initialMode
+  let activeLineLength: number | null = initialLineLength
 
   const updateStatus = () => {
     if (status) {
-      const lineLength = activeLineLength === null ? 'unrestricted' : `${activeLineLength} characters`
+      const lineLength = activeLineLength === null ? 'unrestricted' : `${activeLineLength} ic`
       status.textContent = `Mode: ${activeMode}; line length: ${lineLength}`
     }
   }
@@ -82,5 +90,5 @@ editor.create().then(() => {
     }
   })
 
-  updateMode('vertical-rl')
+  updateMode(initialMode)
 }).catch(showError)

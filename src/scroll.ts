@@ -9,6 +9,12 @@ interface ScrollPort {
   readonly clientHeight: number
 }
 
+interface VerticalScrollPort {
+  readonly scrollTop: number
+  readonly scrollHeight: number
+  readonly clientHeight: number
+}
+
 const clampProgress = (progress: number): number => Math.max(0, Math.min(1, progress))
 
 /**
@@ -63,6 +69,14 @@ export function shouldHandleVerticalWheel(
   deltaY: number,
 ): mode is Exclude<WritingMode, 'horizontal-tb'> {
   return mode !== 'horizontal-tb' && deltaY !== 0 && Math.abs(deltaY) > Math.abs(deltaX)
+}
+
+/** Return whether a nested scroll port can consume a vertical wheel delta. */
+export function canScrollVertically(scroller: VerticalScrollPort, delta: number): boolean {
+  const range = scroller.scrollHeight - scroller.clientHeight
+  if (range <= 0 || delta === 0) return false
+  if (delta < 0) return scroller.scrollTop > 0
+  return scroller.scrollTop < range
 }
 
 /** Normalize WheelEvent deltas to CSS pixels across browser delta modes. */

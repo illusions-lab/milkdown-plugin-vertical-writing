@@ -1,6 +1,7 @@
 import { editorViewCtx, EditorViewReady, rootDOMCtx } from '@milkdown/core'
 import { createSlice, type Ctx, type MilkdownPlugin } from '@milkdown/ctx'
 import {
+  canScrollVertically,
   readLogicalScrollProgress,
   shouldHandleVerticalWheel,
   verticalWheelDelta,
@@ -87,6 +88,13 @@ export function verticalWriting(options: VerticalWritingOptions = {}): MilkdownP
       const root = ctx.get(rootDOMCtx)
       if (!root) throw new Error('Milkdown root DOM is unavailable')
       const editor = ctx.get(editorViewCtx).dom
+      const rootState = {
+        hadPluginClass: root.classList.contains('milkdown-vertical-writing'),
+        writingMode: root.getAttribute('data-writing-mode'),
+        lineLength: root.getAttribute('data-line-length'),
+        lineLengthProperty: root.style.getPropertyValue('--milkdown-vertical-writing-line-length'),
+        lineLengthPriority: root.style.getPropertyPriority('--milkdown-vertical-writing-line-length'),
+      }
 
       let activeMode = mode.get()
       let pendingScrollProgress: number | undefined
@@ -125,11 +133,22 @@ export function verticalWriting(options: VerticalWritingOptions = {}): MilkdownP
         if (root.scrollWidth <= root.clientWidth) return
 
         const view = root.ownerDocument.defaultView
+        if (view) {
+          const nestedScroller = event.composedPath().find((target) => {
+            if (target === root) return false
+            if (!(target instanceof view.HTMLElement) || !root.contains(target)) return false
+            const overflowY = view.getComputedStyle(target).overflowY
+            return /^(auto|scroll|overlay)$/.test(overflowY)
+              && canScrollVertically(target, event.deltaY)
+          })
+          if (nestedScroller) return
+        }
+
         const computedLineHeight = view
           ? Number.parseFloat(view.getComputedStyle(editor).lineHeight)
           : Number.NaN
         const lineSize = Number.isFinite(computedLineHeight) ? computedLineHeight : 16
-        const delta = wheelDeltaToPixels(event.deltaY, event.deltaMode, lineSize, editor.clientHeight)
+        const delta = wheelDeltaToPixels(event.deltaY, event.deltaMode, lineSize, root.clientHeight)
         const previousScrollLeft = root.scrollLeft
         root.scrollLeft += verticalWheelDelta(writingMode, delta)
         if (root.scrollLeft !== previousScrollLeft) event.preventDefault()
@@ -148,9 +167,20 @@ export function verticalWriting(options: VerticalWritingOptions = {}): MilkdownP
         if (restoreScrollFrame !== undefined) {
           root.ownerDocument.defaultView?.cancelAnimationFrame(restoreScrollFrame)
         }
-        root.classList.remove('milkdown-vertical-writing')
-        delete root.dataset.writingMode
-        setLineLength(root, null)
+        if (!rootState.hadPluginClass) root.classList.remove('milkdown-vertical-writing')
+        if (rootState.writingMode === null) delete root.dataset.writingMode
+        else root.setAttribute('data-writing-mode', rootState.writingMode)
+        if (rootState.lineLength === null) delete root.dataset.lineLength
+        else root.setAttribute('data-line-length', rootState.lineLength)
+        if (rootState.lineLengthProperty) {
+          root.style.setProperty(
+            '--milkdown-vertical-writing-line-length',
+            rootState.lineLengthProperty,
+            rootState.lineLengthPriority,
+          )
+        } else {
+          root.style.removeProperty('--milkdown-vertical-writing-line-length')
+        }
         ctx.remove(writingModeCtx)
         ctx.remove(lineLengthCtx)
       }

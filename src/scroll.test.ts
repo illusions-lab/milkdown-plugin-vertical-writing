@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  canScrollVertically,
   readLogicalScrollProgress,
   shouldHandleVerticalWheel,
   verticalWheelDelta,
@@ -90,5 +91,15 @@ describe('vertical wheel coordinates', () => {
     expect(wheelDeltaToPixels(3, 0, 20, 600)).toBe(3)
     expect(wheelDeltaToPixels(3, 1, 20, 600)).toBe(60)
     expect(wheelDeltaToPixels(1, 2, 20, 600)).toBe(600)
+  })
+
+  it('lets a nested vertical scroller consume deltas until it reaches an edge', () => {
+    const scroller = { scrollTop: 50, scrollHeight: 300, clientHeight: 100 }
+
+    expect(canScrollVertically(scroller, -10)).toBe(true)
+    expect(canScrollVertically(scroller, 10)).toBe(true)
+    expect(canScrollVertically({ ...scroller, scrollTop: 0 }, -10)).toBe(false)
+    expect(canScrollVertically({ ...scroller, scrollTop: 200 }, 10)).toBe(false)
+    expect(canScrollVertically({ ...scroller, scrollHeight: 100 }, 10)).toBe(false)
   })
 })
