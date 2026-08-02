@@ -15,11 +15,12 @@ const initialMode: WritingMode = 'vertical-rl'
 const lineLengthEnabled = document.querySelector<HTMLInputElement>('#line-length-enabled')
 const lineLengthInput = document.querySelector<HTMLInputElement>('#line-length')
 const inputLineLength = lineLengthInput?.valueAsNumber
-const initialLineLength = inputLineLength !== undefined
+const configuredLineLength = inputLineLength !== undefined
   && Number.isInteger(inputLineLength)
   && inputLineLength > 0
   ? inputLineLength
   : 40
+const initialLineLength = lineLengthEnabled?.checked ? configuredLineLength : null
 
 const editor = Editor.make()
   .config((ctx) => {
@@ -28,7 +29,7 @@ const editor = Editor.make()
   })
   .config(nord)
   .use(commonmark)
-  .use(verticalWriting({ mode: initialMode, lineLength: initialLineLength }))
+  .use(verticalWriting({ mode: initialMode, lineLength: initialLineLength ?? undefined }))
 
 const showError = (error: unknown) => {
   const status = document.querySelector<HTMLElement>('#status')
@@ -43,6 +44,8 @@ editor.create().then(() => {
   const status = document.querySelector<HTMLElement>('#status')
   let activeMode: WritingMode = initialMode
   let activeLineLength: number | null = initialLineLength
+
+  if (lineLengthInput) lineLengthInput.disabled = !lineLengthEnabled?.checked
 
   const updateStatus = () => {
     if (status) {
