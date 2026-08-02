@@ -1,4 +1,7 @@
 node_modules/
 dist/
 coverage/
+docs/.vitepress/cache/
+test-results/
+playwright-report/
 .DS_Store

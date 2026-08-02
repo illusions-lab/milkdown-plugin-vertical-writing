@@ -1,10 +1,11 @@
 {
   "name": "@illusions-lab/milkdown-plugin-vertical-writing",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Vertical writing support for Milkdown",
   "type": "module",
   "license": "MIT",
   "author": "Iktahana",
+  "homepage": "https://illusions-lab.github.io/milkdown-plugin-vertical-writing/",
   "repository": {
     "type": "git",
     "url": "https://github.com/illusions-lab/milkdown-plugin-vertical-writing.git"
@@ -12,22 +13,64 @@
   "bugs": {
     "url": "https://github.com/illusions-lab/milkdown-plugin-vertical-writing/issues"
   },
+  "keywords": [
+    "milkdown",
+    "prosemirror",
+    "vertical-writing",
+    "japanese-typography"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "npm@11.17.0",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./dist/style.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
-    "@milkdown/core": ">=7.5.1",
-    "@milkdown/prose": ">=7.5.1",
-    "@milkdown/utils": ">=7.5.1"
+    "@milkdown/core": "^7.5.1",
+    "@milkdown/ctx": "^7.5.1"
   },
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test",
+    "build": "tsup && node scripts/copy-style.mjs",
+    "test:package": "node scripts/test-package.mjs",
+    "test:browser": "playwright test",
+    "test:ci": "npm run check && npm run build && npm run test:package && npm run test:browser",
+    "prepare-release": "node scripts/prepare-release.mjs",
+    "publish-release": "node scripts/publish-release.mjs",
+    "prepack": "npm run build",
     "dev": "vite --config debug/vite.config.ts",
     "debug:dev": "vite --config debug/vite.config.ts",
+    "debug:serve": "vite --config debug/vite.config.ts",
     "debug:build": "vite build --config debug/vite.config.ts",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
+    "@milkdown/core": "^7.21.3",
+    "@milkdown/ctx": "^7.21.3",
+    "@milkdown/preset-commonmark": "^7.21.3",
+    "@milkdown/theme-nord": "^7.21.3",
+    "@playwright/test": "^1.62.1",
+    "tsup": "^8.5.1",
     "typescript": "^5.9.3",
     "vite": "^6.4.3",
     "vitepress": "^1.6.4",
@@ -36,11 +79,6 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE",
-    "style.css"
-  ],
-  "dependencies": {
-    "@milkdown/preset-commonmark": "^7.21.3",
-    "@milkdown/theme-nord": "^7.21.3"
-  }
+    "LICENSE"
+  ]
 }
