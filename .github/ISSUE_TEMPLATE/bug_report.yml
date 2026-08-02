@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a layout, selection, scrolling, or typography problem
+title: "bug: "
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the observed and expected behavior.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include browser/runtime, operating system, Milkdown, and writing mode.

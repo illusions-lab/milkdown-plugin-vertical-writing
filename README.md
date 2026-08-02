@@ -1,0 +1,44 @@
+# @illusions-lab/milkdown-plugin-vertical-writing
+
+Vertical writing support for [Milkdown](https://milkdown.dev/) and ProseMirror-based editors.
+
+> Early development: the public API is being stabilized. See the [roadmap](https://github.com/Iktahana/milkdown-plugin-vertical-writing/issues) before relying on an unreleased feature.
+
+## Goals
+
+- Provide `vertical-rl` writing for Japanese and East Asian text.
+- Support runtime switching between horizontal and vertical modes.
+- Keep writing direction independent from document syntax and file formats.
+- Provide typography and layout styles that work with Milkdown's editor DOM.
+
+## Planned usage
+
+```ts
+import { verticalWriting } from "@illusions-lab/milkdown-plugin-vertical-writing";
+import "@illusions-lab/milkdown-plugin-vertical-writing/style.css";
+
+editor.use(verticalWriting({
+  mode: "vertical-rl",
+  manuscriptGrid: false,
+}));
+```
+
+## Scope
+
+This package owns writing direction, vertical typography, layout CSS, and related editor behavior. It does not parse MDI or Markdown syntax. For MDI document support, use `@illusions-lab/milkdown-plugin-mdi`.
+
+## Development
+
+```bash
+npm install
+npm test
+npm run typecheck
+```
+
+## Contributing
+
+Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening an issue or pull request.
+
+## License
+
+MIT © Iktahana
