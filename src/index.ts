@@ -1,7 +1,14 @@
 import { rootCtx } from '@milkdown/core'
 import { createSlice, type Ctx, type MilkdownPlugin } from '@milkdown/ctx'
+import {
+  readLogicalScrollProgress,
+  verticalWheelDelta,
+  wheelDeltaToPixels,
+  writeLogicalScrollProgress,
+  type WritingMode,
+} from './scroll'
 
-export type WritingMode = 'horizontal-tb' | 'vertical-rl' | 'vertical-lr'
+export type { WritingMode } from './scroll'
 
 export interface VerticalWritingOptions {
   /** CSS writing mode applied to the Milkdown root. Defaults to `horizontal-tb`. */
@@ -79,42 +86,9 @@ export function verticalWriting(options: VerticalWritingOptions = {}): MilkdownP
       let activeMode = mode.get()
       let restoreScrollFrame: number | undefined
 
-      const isVertical = (writingMode: WritingMode) => writingMode !== 'horizontal-tb'
-
-      const readScrollProgress = (editor: HTMLElement, writingMode: WritingMode) => {
-        if (isVertical(writingMode)) {
-          const range = editor.scrollWidth - editor.clientWidth
-          if (range <= 0) return 0
-
-          // Browsers differ on whether vertical writing exposes a positive or
-          // negative scrollLeft range. Normalize either representation.
-          const physicalProgress = editor.scrollLeft < 0
-            ? Math.max(0, Math.min(1, 1 + editor.scrollLeft / range))
-            : Math.max(0, Math.min(1, editor.scrollLeft / range))
-
-          return writingMode === 'vertical-rl' ? 1 - physicalProgress : physicalProgress
-        }
-
-        const range = editor.scrollHeight - editor.clientHeight
-        return range > 0 ? Math.max(0, Math.min(1, editor.scrollTop / range)) : 0
-      }
-
-      const writeScrollProgress = (editor: HTMLElement, writingMode: WritingMode, progress: number) => {
-        if (isVertical(writingMode)) {
-          const range = editor.scrollWidth - editor.clientWidth
-          if (range > 0) {
-            const physicalProgress = writingMode === 'vertical-rl' ? 1 - progress : progress
-            editor.scrollLeft = physicalProgress * range
-          }
-        } else {
-          const range = editor.scrollHeight - editor.clientHeight
-          if (range > 0) editor.scrollTop = progress * range
-        }
-      }
-
       const updateRoot = () => {
         const editor = root.querySelector<HTMLElement>('.editor')
-        const scrollProgress = editor ? readScrollProgress(editor, activeMode) : 0
+        const scrollProgress = editor ? readLogicalScrollProgress(editor, activeMode) : 0
         const nextMode = mode.get()
 
         if (restoreScrollFrame !== undefined) {
@@ -129,7 +103,7 @@ export function verticalWriting(options: VerticalWritingOptions = {}): MilkdownP
         if (editor) {
           const restore = () => {
             restoreScrollFrame = undefined
-            writeScrollProgress(editor, nextMode, scrollProgress)
+            writeLogicalScrollProgress(editor, nextMode, scrollProgress)
           }
           const view = root.ownerDocument.defaultView
           if (view) restoreScrollFrame = view.requestAnimationFrame(restore)
@@ -138,13 +112,20 @@ export function verticalWriting(options: VerticalWritingOptions = {}): MilkdownP
       }
 
       const handleWheel = (event: WheelEvent) => {
-        if (mode.get() === 'horizontal-tb' || event.deltaX !== 0 || event.deltaY === 0) return
+        const writingMode = mode.get()
+        if (writingMode === 'horizontal-tb' || event.deltaX !== 0 || event.deltaY === 0) return
 
         const editor = root.querySelector<HTMLElement>('.editor')
         if (!editor || editor.scrollWidth <= editor.clientWidth) return
 
+        const view = root.ownerDocument.defaultView
+        const computedLineHeight = view
+          ? Number.parseFloat(view.getComputedStyle(editor).lineHeight)
+          : Number.NaN
+        const lineSize = Number.isFinite(computedLineHeight) ? computedLineHeight : 16
+        const delta = wheelDeltaToPixels(event.deltaY, event.deltaMode, lineSize, editor.clientHeight)
         const previousScrollLeft = editor.scrollLeft
-        editor.scrollLeft += event.deltaY
+        editor.scrollLeft += verticalWheelDelta(writingMode, delta)
         if (editor.scrollLeft !== previousScrollLeft) event.preventDefault()
       }
 
