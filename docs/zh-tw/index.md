@@ -16,3 +16,11 @@
 - 編輯器、theme 或 Markdown preset 本身
 
 請從[開始使用](/zh-tw/getting-started)、[Writing modes](/zh-tw/writing-modes) 與 [API](/zh-tw/api) 開始。
+
+## Live demo
+
+此 editor 直接 import 已發布的 npm package。變更 mode 或行長，即可查看實際 layout 行為。
+
+<ClientOnly>
+  <VerticalWritingDemo locale="zh-tw" />
+</ClientOnly>

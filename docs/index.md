@@ -16,3 +16,11 @@
 - An editor, theme, or Markdown preset. Bring the Milkdown packages your application uses.
 
 Start with [Getting Started](/getting-started), then see [Writing Modes](/writing-modes) and the complete [API reference](/api).
+
+## Live demo
+
+This editor imports the published npm package. Change its mode or line length to see the layout behaviour directly.
+
+<ClientOnly>
+  <VerticalWritingDemo />
+</ClientOnly>

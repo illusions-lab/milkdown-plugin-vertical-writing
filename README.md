@@ -2,6 +2,8 @@
 
 A presentation-only [Milkdown](https://milkdown.dev/) plugin for horizontal and vertical editor layout.
 
+[![npm version](https://img.shields.io/npm/v/@illusions-lab/milkdown-plugin-vertical-writing)](https://www.npmjs.com/package/@illusions-lab/milkdown-plugin-vertical-writing)
+
 It supports `horizontal-tb`, `vertical-rl`, and `vertical-lr`, runtime mode switching, reading-direction scrolling in vertical modes, and an optional line-length limit. It does not change your Milkdown theme's colours, fonts, borders, or other visual design.
 
 ## Install
@@ -34,7 +36,7 @@ await Editor.make()
     ctx.set(rootCtx, '#editor');
     ctx.set(defaultValueCtx, '# Hello, Milkdown!');
   })
-  .use(nord) // Example theme; choose the theme your application needs.
+  .config(nord) // Example theme; choose the theme your application needs.
   .use(commonmark)
   .use(verticalWriting({ mode: 'vertical-rl', lineLength: 40 }))
   .create();
@@ -75,9 +77,12 @@ Changing the writing mode preserves the document, selection, and undo history. T
 
 ## Documentation
 
+- [Package on npm](https://www.npmjs.com/package/@illusions-lab/milkdown-plugin-vertical-writing)
 - [English guide](https://illusions-lab.github.io/milkdown-plugin-vertical-writing/)
 - [日本語ガイド](https://illusions-lab.github.io/milkdown-plugin-vertical-writing/ja/)
 - [繁體中文指南](https://illusions-lab.github.io/milkdown-plugin-vertical-writing/zh-tw/)
+
+The documentation includes an interactive Milkdown editor that imports this published package, so you can switch modes and line length before integrating it.
 
 ## License
 

@@ -32,7 +32,7 @@ await Editor.make()
     ctx.set(rootCtx, '#editor');
     ctx.set(defaultValueCtx, '# 直書');
   })
-  .use(nord)
+  .config(nord)
   .use(commonmark)
   .use(verticalWriting({ mode: 'vertical-rl', lineLength: 40 }))
   .create();

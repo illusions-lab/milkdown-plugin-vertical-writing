@@ -16,3 +16,11 @@
 - エディター、テーマ、Markdown preset 自体
 
 [はじめに](/ja/getting-started)、[Writing modes](/ja/writing-modes)、[API](/ja/api) を参照してください。
+
+## Live demo
+
+このエディターは公開済み npm package を import しています。mode と行長を変更して、実際の layout を確認できます。
+
+<ClientOnly>
+  <VerticalWritingDemo locale="ja" />
+</ClientOnly>
