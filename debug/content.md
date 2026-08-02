@@ -8,6 +8,8 @@ The Japanese and Traditional Chinese sections are kept separate near the end of 
 >
 > The editor should preserve the document content, selection, cursor, and undo history in every mode.
 
+**一**二三四五六七八九十**一**二三四五六七八九十**一**二三四五六七八九十**一**二三四五六七八九十**一**二三四五六七八九十**一**二三四五六七八九十**一**二三四五六七八九十**一**二三四五六七八九十
+
 ---
 
 ## 1. Headings and Paragraphs

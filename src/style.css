@@ -1,29 +1,37 @@
 /* Writing-mode and layout support only. Visual styling remains Milkdown's. */
-.milkdown-vertical-writing .editor {
+.milkdown-vertical-writing {
   writing-mode: var(--writing-mode, horizontal-tb);
   text-orientation: mixed;
+  --milkdown-vertical-writing-character-unit: 1em;
 }
 
-.milkdown-vertical-writing[data-writing-mode="horizontal-tb"] .editor {
+@supports (inline-size: 1ic) {
+  .milkdown-vertical-writing {
+    --milkdown-vertical-writing-character-unit: 1ic;
+  }
+}
+
+.milkdown-vertical-writing[data-writing-mode="horizontal-tb"] {
   --writing-mode: horizontal-tb;
   box-sizing: border-box;
+  inline-size: 100%;
   block-size: var(--milkdown-vertical-writing-viewport-size, min(72vh, 42rem));
   max-block-size: 100%;
-  overflow-x: auto;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.milkdown-vertical-writing[data-writing-mode="vertical-rl"] .editor {
+.milkdown-vertical-writing[data-writing-mode="vertical-rl"] {
   --writing-mode: vertical-rl;
 }
 
-.milkdown-vertical-writing[data-writing-mode="vertical-lr"] .editor {
+.milkdown-vertical-writing[data-writing-mode="vertical-lr"] {
   --writing-mode: vertical-lr;
 }
 
-.milkdown-vertical-writing[data-writing-mode="vertical-rl"] .editor,
-.milkdown-vertical-writing[data-writing-mode="vertical-lr"] .editor {
+.milkdown-vertical-writing[data-writing-mode="vertical-rl"],
+.milkdown-vertical-writing[data-writing-mode="vertical-lr"] {
   box-sizing: border-box;
   block-size: 100%;
   inline-size: var(--milkdown-vertical-writing-viewport-size, min(72vh, 42rem));
@@ -32,6 +40,22 @@
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
   scrollbar-gutter: stable;
+}
+
+.milkdown-vertical-writing .editor {
+  inline-size: 100%;
+}
+
+.milkdown-vertical-writing[data-line-length] .editor {
+  inline-size: calc(
+    var(--milkdown-vertical-writing-line-length)
+    * var(--milkdown-vertical-writing-character-unit)
+  );
+  max-inline-size: 100%;
+}
+
+.milkdown-vertical-writing[data-line-length] .editor img {
+  max-inline-size: 100%;
 }
 
 .milkdown-vertical-writing[data-writing-mode="vertical-rl"] .editor pre,

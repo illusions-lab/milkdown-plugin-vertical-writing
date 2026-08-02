@@ -19,6 +19,7 @@ import "@illusions-lab/milkdown-plugin-vertical-writing/style.css";
 
 editor.use(verticalWriting({
   mode: "vertical-rl",
+  lineLength: 40,
 }));
 ```
 
@@ -29,6 +30,20 @@ import { changeWritingMode } from "@illusions-lab/milkdown-plugin-vertical-writi
 
 editor.action(changeWritingMode("vertical-lr"));
 ```
+
+Limit a line to the advance width of 40 full-width ideographic characters,
+or remove the limit at runtime:
+
+```ts
+import { changeLineLength } from "@illusions-lab/milkdown-plugin-vertical-writing";
+
+editor.action(changeLineLength(40));
+editor.action(changeLineLength(null));
+```
+
+The browser may wrap Japanese punctuation earlier or later according to line-breaking
+rules. Half-width Latin text and inline Markdown nodes also do not each count as one
+full-width character.
 
 The repository includes a debug page with a complete Markdown fixture. Run
 `npm run dev` and use its controls to try all three writing modes while keeping

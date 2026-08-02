@@ -4,15 +4,41 @@
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-body { margin: 0; }
-main { width: min(1100px, calc(100% - 2rem)); margin: 2rem auto; }
-header { margin-block-end: 1rem; }
+body { min-block-size: 100dvh; margin: 0; }
+main { width: 100%; margin-block: 2rem; }
+header { width: 90vw; margin-inline: auto; margin-block-end: 1rem; }
 h1 { margin-block: 0 0.35rem; }
 nav { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 button { padding: 0.4rem 0.7rem; border: 1px solid #a8b5c7; border-radius: 0.4rem; background: white; font: inherit; cursor: pointer; }
+label { display: inline-flex; align-items: center; gap: 0.4rem; }
+input[type="number"] { width: 5rem; padding: 0.4rem; border: 1px solid #a8b5c7; border-radius: 0.4rem; font: inherit; }
 button[data-active="true"] { color: white; background: #3c5a87; border-color: #3c5a87; }
 .links { display: flex; gap: 1rem; }
 .links a { color: #315f9b; }
 #status { min-height: 1.5em; color: #526176; font-size: 0.9rem; }
 #status[data-error="true"] { color: #b42318; }
-#editor { border: 1px solid #c6d0dc; border-radius: 0.5rem; background: white; box-shadow: 0 8px 24px #23324a18; }
+#editor {
+  display: grid;
+  place-items: center;
+  inline-size: 90vw;
+  block-size: 65vh;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid #c6d0dc;
+  border-radius: 0.5rem;
+  background: white;
+  box-shadow: 0 8px 24px #23324a18;
+}
+
+#editor > .milkdown {
+  inline-size: calc(100% - 2rem);
+  block-size: calc(100% - 2rem);
+  min-inline-size: 0;
+  min-block-size: 0;
+  --milkdown-vertical-writing-viewport-size: 100%;
+}
+
+#editor > .milkdown > .editor {
+  margin-inline: auto;
+  max-inline-size: 100%;
+}

@@ -2,6 +2,7 @@ import { defaultValueCtx, Editor, rootCtx } from '@milkdown/core'
 import { commonmark } from '@milkdown/preset-commonmark'
 import { nord } from '@milkdown/theme-nord'
 import {
+  changeLineLength,
   changeWritingMode,
   verticalWriting,
   type WritingMode,
@@ -17,7 +18,7 @@ const editor = Editor.make()
   })
   .config(nord)
   .use(commonmark)
-  .use(verticalWriting({ mode: 'vertical-rl' }))
+  .use(verticalWriting({ mode: 'vertical-rl', lineLength: 40 }))
 
 const showError = (error: unknown) => {
   const status = document.querySelector<HTMLElement>('#status')
@@ -30,21 +31,55 @@ const showError = (error: unknown) => {
 
 editor.create().then(() => {
   const status = document.querySelector<HTMLElement>('#status')
+  const lineLengthEnabled = document.querySelector<HTMLInputElement>('#line-length-enabled')
+  const lineLengthInput = document.querySelector<HTMLInputElement>('#line-length')
+  let activeMode: WritingMode = 'vertical-rl'
+  let activeLineLength: number | null = 40
 
-  const updateStatus = (mode: WritingMode) => {
-    if (status) status.textContent = `Mode: ${mode}`
+  const updateStatus = () => {
+    if (status) {
+      const lineLength = activeLineLength === null ? 'unrestricted' : `${activeLineLength} characters`
+      status.textContent = `Mode: ${activeMode}; line length: ${lineLength}`
+    }
   }
 
   const updateMode = (mode: WritingMode) => {
     editor.action(changeWritingMode(mode))
+    activeMode = mode
     document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
       button.dataset.active = String(button.dataset.mode === mode)
     })
-    updateStatus(mode)
+    updateStatus()
+  }
+
+  const updateLineLength = (lineLength: number | null) => {
+    editor.action(changeLineLength(lineLength))
+    activeLineLength = lineLength
+    updateStatus()
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
     button.addEventListener('click', () => updateMode(button.dataset.mode as WritingMode))
+  })
+
+  lineLengthInput?.addEventListener('change', () => {
+    const value = lineLengthInput.valueAsNumber
+    if (lineLengthEnabled?.checked && Number.isInteger(value) && value > 0) {
+      updateLineLength(value)
+    }
+  })
+  lineLengthEnabled?.addEventListener('change', () => {
+    if (lineLengthInput) lineLengthInput.disabled = !lineLengthEnabled.checked
+
+    if (!lineLengthEnabled.checked) {
+      updateLineLength(null)
+      return
+    }
+
+    const value = lineLengthInput?.valueAsNumber
+    if (value !== undefined && Number.isInteger(value) && value > 0) {
+      updateLineLength(value)
+    }
   })
 
   updateMode('vertical-rl')
