@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<{ locale?: Locale }>(), { locale: 'en' })
 const mount = ref<HTMLElement>()
 const editor = shallowRef<Editor>()
 const mode = ref<WritingMode>('vertical-rl')
-const lineLength = ref<number | null>(24)
+const lineLength = ref<number | null>(30)
 const error = ref<string>()
 
 const labels = computed(() => ({
@@ -47,11 +47,12 @@ const labels = computed(() => ({
   },
 }[props.locale]))
 
-const markdown = `# Vertical writing
+const markdown = `# 鏡地獄
+### 江戸川乱歩
 
-Milkdown can present ordinary Markdown in vertical layout.
+「珍らしい話とおっしゃるのですか、それではこんな話はどうでしょう」
 
-縦書きと横書きを切り替えて、行長も変更できます。`
+　ある時、五、六人の者が、怖い話や、珍奇な話を、次々と語り合っていた時、友だちのＫは最後にこんなふうにはじめた。ほんとうにあったことか、Ｋの作り話なのか、その後、尋ねてみたこともないので、私にはわからぬけれど、いろいろ不思議な物語を聞かされたあとだったのと、ちょうどその日の天候が春の終りに近い頃ころの、いやにドンヨリと曇った日で、空気が、まるで深い水の底のように重おもしく淀よどんで、話すものも、聞くものも、なんとなく気ちがいめいた気分になっていたからでもあったのか、その話は、異様に私の心をうったのである。`
 
 const setMode = (nextMode: WritingMode) => {
   editor.value?.action(changeWritingMode(nextMode))
@@ -104,9 +105,8 @@ onBeforeUnmount(() => {
         {{ labels.lineLength }}
         <select :value="lineLength === null ? 'null' : String(lineLength)" @change="setLineLength(($event.target as HTMLSelectElement).value === 'null' ? null : Number(($event.target as HTMLSelectElement).value))">
           <option value="null">{{ labels.unlimited }}</option>
-          <option value="16">16</option>
-          <option value="24">24</option>
-          <option value="32">32</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
           <option value="40">40</option>
         </select>
         <span v-if="lineLength !== null">{{ labels.characters }}</span>
