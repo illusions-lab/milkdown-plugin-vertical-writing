@@ -11,7 +11,7 @@ Build vertical writing and related editor presentation behavior as a standalone 
 - [x] Keep the core stylesheet limited to writing-mode layout behavior
 - [x] Support a configurable line length in ideographic character units
 - [x] Document npm installation, explicit CSS import, API, scope, and browser integration limits
-- [ ] Verify selection, cursor, IME composition, and deletion behaviour in supported browsers
+- [x] Verify selection, cursor, IME composition, and deletion behaviour in supported browsers
 - [x] Verify horizontal and vertical scrolling behaviour in Chromium, Safari, and Firefox
 - [x] Add browser-focused regression tests
 - [x] Add generated declarations and a build pipeline
