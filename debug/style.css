@@ -1,0 +1,13 @@
+:root { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #172033; background: #eef2f7; }
+body { margin: 0; }
+main { width: min(1100px, calc(100% - 2rem)); margin: 2rem auto; }
+header { margin-bottom: 1rem; }
+h1 { margin: 0 0 .35rem; }
+nav { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+button, label { font: inherit; }
+button { border: 1px solid #a8b5c7; border-radius: .4rem; background: white; padding: .4rem .7rem; cursor: pointer; }
+button[data-active='true'] { color: white; background: #3c5a87; border-color: #3c5a87; }
+label { margin-left: .5rem; }
+#editor { border: 1px solid #c6d0dc; border-radius: .5rem; background: white; box-shadow: 0 8px 24px #23324a18; }
+.milkdown .editor { box-sizing: border-box; }
+

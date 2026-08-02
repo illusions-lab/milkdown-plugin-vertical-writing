@@ -33,6 +33,9 @@ This package owns writing direction, vertical typography, layout CSS, and relate
 npm install
 npm test
 npm run typecheck
+
+# Start the local Milkdown debug editor (imports src/ directly)
+npm run debug:dev
 ```
 
 ## Contributing

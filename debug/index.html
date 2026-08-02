@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Milkdown Vertical Writing Debug</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Milkdown Vertical Writing</h1>
+        <p>Debug app — imports the plugin directly from <code>src/</code>.</p>
+        <p><a href="https://github.com/illusions-lab/milkdown-plugin-vertical-writing" target="_blank" rel="noreferrer">View project on GitHub ↗</a></p>
+        <nav aria-label="Writing mode">
+          <button data-mode="horizontal-tb">Horizontal</button>
+          <button data-mode="vertical-rl">Vertical RL</button>
+          <button data-mode="vertical-lr">Vertical LR</button>
+          <label><input id="grid" type="checkbox" /> Manuscript grid</label>
+        </nav>
+      </header>
+      <section id="editor" aria-label="Markdown editor"></section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

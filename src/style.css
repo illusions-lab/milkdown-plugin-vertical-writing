@@ -1,0 +1,24 @@
+.milkdown-vertical-writing { --vertical-writing-line-height: 1.9; }
+.milkdown-vertical-writing .editor {
+  writing-mode: var(--writing-mode, horizontal-tb);
+  line-height: var(--vertical-writing-line-height);
+  min-height: 24rem;
+  padding: 2rem;
+  outline: none;
+}
+.milkdown-vertical-writing[data-writing-mode='vertical-rl'] .editor { --writing-mode: vertical-rl; }
+.milkdown-vertical-writing[data-writing-mode='vertical-lr'] .editor { --writing-mode: vertical-lr; }
+.milkdown-vertical-writing[data-writing-mode='vertical-rl'] .editor,
+.milkdown-vertical-writing[data-writing-mode='vertical-lr'] .editor { height: min(72vh, 42rem); overflow-x: auto; overflow-y: hidden; }
+.milkdown-vertical-writing[data-manuscript-grid='true'] .editor {
+  background-image: linear-gradient(to right, #dbe4ee 1px, transparent 1px), linear-gradient(to bottom, #dbe4ee 1px, transparent 1px);
+  background-size: 2em 2em;
+}
+.milkdown-vertical-writing .editor h1,
+.milkdown-vertical-writing .editor h2,
+.milkdown-vertical-writing .editor h3,
+.milkdown-vertical-writing .editor p,
+.milkdown-vertical-writing .editor blockquote,
+.milkdown-vertical-writing .editor ul,
+.milkdown-vertical-writing .editor ol { margin-block: 0 1em; }
+

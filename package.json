@@ -5,10 +5,41 @@
   "type": "module",
   "license": "MIT",
   "author": "Iktahana",
-  "repository": { "type": "git", "url": "https://github.com/illusions-lab/milkdown-plugin-vertical-writing.git" },
-  "bugs": { "url": "https://github.com/illusions-lab/milkdown-plugin-vertical-writing/issues" },
-  "peerDependencies": { "@milkdown/core": ">=7.5.1", "@milkdown/prose": ">=7.5.1", "@milkdown/utils": ">=7.5.1" },
-  "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit", "docs:dev": "vitepress dev docs", "docs:build": "vitepress build docs", "docs:preview": "vitepress preview docs" },
-  "devDependencies": { "vitepress": "^1.6.4" },
-  "files": ["dist", "README.md", "LICENSE", "style.css"]
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/illusions-lab/milkdown-plugin-vertical-writing.git"
+  },
+  "bugs": {
+    "url": "https://github.com/illusions-lab/milkdown-plugin-vertical-writing/issues"
+  },
+  "peerDependencies": {
+    "@milkdown/core": ">=7.5.1",
+    "@milkdown/prose": ">=7.5.1",
+    "@milkdown/utils": ">=7.5.1"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite --config debug/vite.config.ts",
+    "debug:dev": "vite --config debug/vite.config.ts",
+    "debug:build": "vite build --config debug/vite.config.ts",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^6.4.3",
+    "vitepress": "^1.6.4"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "style.css"
+  ],
+  "dependencies": {
+    "@milkdown/preset-commonmark": "^7.21.3",
+    "@milkdown/theme-nord": "^7.21.3"
+  }
 }
