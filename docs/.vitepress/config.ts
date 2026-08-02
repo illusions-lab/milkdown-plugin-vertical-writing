@@ -9,7 +9,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: "Guide", link: "/" },
-      { text: "GitHub", link: "https://github.com/Iktahana/milkdown-plugin-vertical-writing" },
+      { text: "GitHub", link: "https://github.com/illusions-lab/milkdown-plugin-vertical-writing" },
     ],
     sidebar: [
       { text: "Introduction", link: "/" },
@@ -18,7 +18,7 @@ export default defineConfig({
       { text: "API", link: "/api" },
       { text: "Contributing", link: "/contributing" },
     ],
-    socialLinks: [{ icon: "github", link: "https://github.com/Iktahana/milkdown-plugin-vertical-writing" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/illusions-lab/milkdown-plugin-vertical-writing" }],
     footer: { message: "Released under the MIT License.", copyright: "Copyright © 2026 Iktahana" },
   },
 });

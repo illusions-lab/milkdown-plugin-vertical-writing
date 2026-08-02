@@ -1,7 +1,11 @@
 import { defaultValueCtx, Editor, rootCtx } from '@milkdown/core'
 import { commonmark } from '@milkdown/preset-commonmark'
 import { nord } from '@milkdown/theme-nord'
-import { setWritingMode, verticalWriting, type WritingMode } from '../src/index'
+import {
+  changeWritingMode,
+  verticalWriting,
+  type WritingMode,
+} from '../src/index'
 import markdown from './content.md?raw'
 import '../src/style.css'
 import './style.css'
@@ -16,24 +20,35 @@ const editor = Editor.make()
   })
   .config(nord)
   .use(commonmark)
-  .use(verticalWriting({ mode: 'vertical-rl' }))
+  .use(verticalWriting({ mode: 'vertical-rl', manuscriptGrid: false }))
+
+const showError = (error: unknown) => {
+  const status = document.querySelector<HTMLElement>('#status')
+  if (status) {
+    status.textContent = `Editor initialization failed: ${error instanceof Error ? error.message : String(error)}`
+    status.dataset.error = 'true'
+  }
+  console.error(error)
+}
 
 editor.create().then(() => {
+const status = document.querySelector<HTMLElement>('#status')
+
+const updateStatus = (mode: WritingMode) => {
+  if (status) status.textContent = `Mode: ${mode}`
+}
 
 const updateMode = (mode: WritingMode) => {
-  setWritingMode(root, mode)
+  editor.action(changeWritingMode(mode))
   document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
     button.dataset.active = String(button.dataset.mode === mode)
   })
+  updateStatus(mode)
 }
 
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => {
   button.addEventListener('click', () => updateMode(button.dataset.mode as WritingMode))
 })
 
-document.querySelector<HTMLInputElement>('#grid')?.addEventListener('change', (event) => {
-  root.dataset.manuscriptGrid = String((event.target as HTMLInputElement).checked)
-})
-
 updateMode('vertical-rl')
-})
+}).catch(showError)

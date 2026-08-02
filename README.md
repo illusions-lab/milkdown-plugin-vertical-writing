@@ -23,6 +23,18 @@ editor.use(verticalWriting({
 }));
 ```
 
+The writing mode can be changed after the editor is created without rebuilding it:
+
+```ts
+import { changeWritingMode } from "@illusions-lab/milkdown-plugin-vertical-writing";
+
+editor.action(changeWritingMode("vertical-lr"));
+```
+
+The repository includes a debug page with a complete Markdown fixture. Run
+`npm run dev` and use its controls to try all three writing modes while keeping
+Milkdown's default visual styling.
+
 ## Scope
 
 This package owns writing direction, vertical typography, layout CSS, and related editor behavior. It does not parse MDI or Markdown syntax. For MDI document support, use `@illusions-lab/milkdown-plugin-mdi`.
@@ -35,7 +47,7 @@ npm test
 npm run typecheck
 
 # Start the local Milkdown debug editor (imports src/ directly)
-npm run debug:dev
+npm run dev
 ```
 
 ## Contributing

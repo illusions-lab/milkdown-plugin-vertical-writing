@@ -10,13 +10,16 @@
       <header>
         <h1>Milkdown Vertical Writing</h1>
         <p>Debug app — imports the plugin directly from <code>src/</code>.</p>
-        <p><a href="https://github.com/illusions-lab/milkdown-plugin-vertical-writing" target="_blank" rel="noreferrer">View project on GitHub ↗</a></p>
+        <p class="links">
+          <a href="https://github.com/illusions-lab/milkdown-plugin-vertical-writing" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <a href="https://illusions-lab.github.io/milkdown-plugin-vertical-writing/" target="_blank" rel="noreferrer">Documentation ↗</a>
+        </p>
         <nav aria-label="Writing mode">
           <button data-mode="horizontal-tb">Horizontal</button>
           <button data-mode="vertical-rl">Vertical RL</button>
           <button data-mode="vertical-lr">Vertical LR</button>
-          <label><input id="grid" type="checkbox" /> Manuscript grid</label>
         </nav>
+        <p id="status" role="status" aria-live="polite"></p>
       </header>
       <section id="editor" aria-label="Markdown editor"></section>
     </main>
