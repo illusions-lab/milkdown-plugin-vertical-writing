@@ -41,6 +41,11 @@ const showError = (error: unknown) => {
 }
 
 editor.create().then(() => {
+  Object.assign(window, {
+    __verticalWritingTestApi: {
+      destroy: () => editor.destroy(),
+    },
+  })
   const status = document.querySelector<HTMLElement>('#status')
   let activeMode: WritingMode = initialMode
   let activeLineLength: number | null = initialLineLength

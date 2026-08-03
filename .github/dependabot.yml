@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    target-branch: main
+    labels:
+      - dependencies
+      - milkdown-update
+    allow:
+      - dependency-name: "@milkdown/*"
+    groups:
+      milkdown-7:
+        patterns:
+          - "@milkdown/*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "@milkdown/*"
+        update-types:
+          - version-update:semver-major
