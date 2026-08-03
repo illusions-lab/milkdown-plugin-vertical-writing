@@ -69,6 +69,34 @@ test('applies and removes the public line-length setting', async ({ page }) => {
   await expect(container).not.toHaveAttribute('data-line-length')
 })
 
+test('restores root presentation state when the plugin is torn down', async ({ page }) => {
+  const container = await root(page)
+  await expect(container).toHaveClass(/milkdown-vertical-writing/)
+  await expect(container).toHaveAttribute('data-writing-mode', 'vertical-rl')
+
+  const restored = await page.evaluate(async () => {
+    const testWindow = window as typeof window & {
+      __verticalWritingTestApi?: { destroy: () => Promise<void> }
+    }
+    const root = document.querySelector<HTMLElement>('#editor > .milkdown')
+    if (!root || !testWindow.__verticalWritingTestApi) throw new Error('Test API unavailable')
+    await testWindow.__verticalWritingTestApi?.destroy()
+    return {
+      hasPluginClass: root.classList.contains('milkdown-vertical-writing'),
+      writingMode: root.getAttribute('data-writing-mode'),
+      lineLength: root.getAttribute('data-line-length'),
+      lineLengthProperty: root.style.getPropertyValue('--milkdown-vertical-writing-line-length'),
+    }
+  })
+
+  expect(restored).toEqual({
+    hasPluginClass: false,
+    writingMode: null,
+    lineLength: null,
+    lineLengthProperty: '',
+  })
+})
+
 for (const mode of ['vertical-rl', 'vertical-lr'] as const) {
   test(`preserves logical scroll progress from ${mode} to horizontal writing`, async ({ page }) => {
     await switchMode(page, mode)
@@ -96,5 +124,30 @@ for (const mode of ['vertical-rl', 'vertical-lr'] as const) {
     const before = await logicalProgress(page, mode)
     await container.dispatchEvent('wheel', { deltaMode: 0, deltaX: 0, deltaY: 160 })
     expect(await logicalProgress(page, mode)).toBeGreaterThan(before)
+  })
+
+  test(`does not intercept a wheel gesture consumable by a nested scroller in ${mode}`, async ({ page }) => {
+    await switchMode(page, mode)
+    const result = await page.locator(rootSelector).evaluate((element) => {
+      const root = element as HTMLElement
+      root.scrollLeft = 0
+      const nested = document.createElement('div')
+      nested.style.cssText = 'overflow-y:auto;height:40px;width:40px;position:absolute;inset:0;'
+      nested.innerHTML = '<div style="height:200px">nested content</div>'
+      root.append(nested)
+      const event = new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        deltaY: 80,
+      })
+      nested.dispatchEvent(event)
+      const outcome = { defaultPrevented: event.defaultPrevented, rootScrollLeft: root.scrollLeft }
+      nested.remove()
+      return outcome
+    })
+
+    expect(result.defaultPrevented).toBe(false)
+    expect(result.rootScrollLeft).toBe(0)
   })
 }

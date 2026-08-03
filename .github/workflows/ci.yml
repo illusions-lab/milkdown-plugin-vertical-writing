@@ -4,13 +4,51 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
+  copilot-approval:
+    name: Copilot / Current-head approval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a unique approval for this Dependabot Milkdown head
+        uses: actions/github-script@v8
+        with:
+          script: |
+            if (context.eventName !== 'pull_request') {
+              core.info('Not a pull request; no Copilot approval is required')
+              return
+            }
+
+            const pr = context.payload.pull_request
+            const labels = new Set(pr.labels.map((label) => label.name))
+            const isAutomatedMilkdownUpdate =
+              pr.user.login === 'dependabot[bot]' &&
+              pr.base.ref === 'main' &&
+              labels.has('milkdown-update')
+            if (!isAutomatedMilkdownUpdate) {
+              core.info('Not an automated Milkdown update; no Copilot approval is required')
+              return
+            }
+
+            const marker = /<!-- copilot-compatibility-approved: ([0-9a-f]{40}) -->/g
+            const approvals = [...(pr.body ?? '').matchAll(marker)].map((match) => match[1])
+            if (approvals.length !== 1) {
+              core.setFailed(`Expected exactly one Copilot approval marker; found ${approvals.length}`)
+              return
+            }
+            if (approvals[0] !== pr.head.sha) {
+              core.setFailed(`Copilot approval is stale: approved ${approvals[0]}, current head ${pr.head.sha}`)
+              return
+            }
+            core.notice(`Copilot approved current head ${pr.head.sha}`)
+
   quality:
-    name: Build and package contract
+    name: Locked / Quality and package contract
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -25,7 +63,7 @@ jobs:
       - run: npm run docs:build
 
   browser:
-    name: Browser regression (${{ matrix.browser }})
+    name: Locked / Browser regression (${{ matrix.browser }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -44,5 +82,49 @@ jobs:
         if: failure()
         with:
           name: playwright-${{ matrix.browser }}
+          path: test-results
+          if-no-files-found: ignore
+
+  compatibility:
+    name: Compatibility / ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Milkdown did not publish 7.5.1 through 7.5.7. Although the public
+          # semver floor remains ^7.5.1, 7.5.8 is the first installable version
+          # that satisfies it.
+          - name: Minimum compatible 7.5.8
+            milkdown_version: 7.5.8
+          - name: Latest 7.x
+            milkdown_version: ^7
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install the Milkdown compatibility set without changing the lockfile
+        env:
+          MILKDOWN_VERSION: ${{ matrix.milkdown_version }}
+        run: >-
+          npm install --no-save --package-lock=false
+          "@milkdown/core@${MILKDOWN_VERSION}"
+          "@milkdown/ctx@${MILKDOWN_VERSION}"
+          "@milkdown/preset-commonmark@${MILKDOWN_VERSION}"
+          "@milkdown/theme-nord@${MILKDOWN_VERSION}"
+      - run: npm run check
+      - run: npm run build
+      - run: npm run test:package
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser -- --project=chromium
+      - name: Verify the compatibility run did not modify the lockfile
+        run: git diff --exit-code -- package-lock.json
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: playwright-compatibility-${{ matrix.milkdown_version }}
           path: test-results
           if-no-files-found: ignore
