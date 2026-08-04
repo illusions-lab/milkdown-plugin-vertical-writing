@@ -10,7 +10,7 @@
 - Preserve logical scroll progress across writing-mode changes. Vertical wheel input may map to the horizontal block axis, but a nested vertical scroller that can consume the gesture must retain it.
 - Update README and the English, Japanese, and Traditional Chinese documentation when a user-visible API or behavior changes.
 
-Before approving a Milkdown update, run:
+When manually asked to review or fix a Milkdown update, run:
 
 ```text
 npm run check
@@ -20,10 +20,4 @@ npm run docs:build
 npm run test:browser -- --project=chromium
 ```
 
-Also confirm that every required GitHub check for the current PR head commit succeeded. Before pushing any new commit, remove any previous approval marker from the PR body. Only after the final commit and its complete checks pass, add exactly one marker to the PR body using the current full 40-character head SHA:
-
-```text
-<!-- copilot-compatibility-approved: HEAD_SHA -->
-```
-
-Never copy an approval marker from an older commit and never approve based on partial or pending checks.
+Report concrete compatibility risks and keep any proposed fix on the pull-request branch. Copilot review is advisory in this public repository: do not add machine approval markers and do not merge the pull request. A maintainer makes the final decision after every required GitHub check for the current head commit succeeds.
