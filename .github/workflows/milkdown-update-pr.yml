@@ -1,0 +1,33 @@
+name: Maintain Milkdown update PR
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: milkdown-update-pr-maintenance
+  cancel-in-progress: false
+
+jobs:
+  summarize-and-deduplicate:
+    name: Milkdown PR / Changelog and deduplication
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.base.ref == 'main' &&
+      contains(github.event.pull_request.labels.*.name, 'milkdown-update')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Show changelog and close superseded update PRs
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const run = require('./.github/scripts/milkdown-update-summary.cjs')
+            await run({ github, context, core })
