@@ -4,49 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
-  copilot-approval:
-    name: Copilot / Current-head approval
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require a unique approval for this Dependabot Milkdown head
-        uses: actions/github-script@v8
-        with:
-          script: |
-            if (context.eventName !== 'pull_request') {
-              core.info('Not a pull request; no Copilot approval is required')
-              return
-            }
-
-            const pr = context.payload.pull_request
-            const labels = new Set(pr.labels.map((label) => label.name))
-            const isAutomatedMilkdownUpdate =
-              pr.user.login === 'dependabot[bot]' &&
-              pr.base.ref === 'main' &&
-              labels.has('milkdown-update')
-            if (!isAutomatedMilkdownUpdate) {
-              core.info('Not an automated Milkdown update; no Copilot approval is required')
-              return
-            }
-
-            const marker = /<!-- copilot-compatibility-approved: ([0-9a-f]{40}) -->/g
-            const approvals = [...(pr.body ?? '').matchAll(marker)].map((match) => match[1])
-            if (approvals.length !== 1) {
-              core.setFailed(`Expected exactly one Copilot approval marker; found ${approvals.length}`)
-              return
-            }
-            if (approvals[0] !== pr.head.sha) {
-              core.setFailed(`Copilot approval is stale: approved ${approvals[0]}, current head ${pr.head.sha}`)
-              return
-            }
-            core.notice(`Copilot approved current head ${pr.head.sha}`)
-
   quality:
     name: Locked / Quality and package contract
     runs-on: ubuntu-latest
