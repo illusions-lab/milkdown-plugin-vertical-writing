@@ -127,7 +127,24 @@ const renderSummary = async ({ github, baseLock, headLock }) => {
 
 const run = async ({ github, context, core }) => {
   const { owner, repo } = context.repo
-  const pr = context.payload.pull_request
+  const openPulls = await github.paginate(github.rest.pulls.list, {
+    owner,
+    repo,
+    state: 'open',
+    base: 'main',
+    per_page: 100,
+  })
+  const milkdownPulls = openPulls
+    .filter((candidate) =>
+      candidate.user?.login === 'dependabot[bot]' &&
+      candidate.labels.some((label) => label.name === 'milkdown-update'))
+    .sort((left, right) => new Date(right.created_at) - new Date(left.created_at))
+
+  const [pr, ...superseded] = milkdownPulls
+  if (!pr) {
+    core.notice('No open Dependabot Milkdown update PR needs maintenance')
+    return
+  }
 
   const [baseText, headText] = await Promise.all([
     readRepositoryFile(github, owner, repo, 'package-lock.json', pr.base.sha),
@@ -152,19 +169,6 @@ const run = async ({ github, context, core }) => {
   } else {
     await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body })
   }
-
-  const openPulls = await github.paginate(github.rest.pulls.list, {
-    owner,
-    repo,
-    state: 'open',
-    base: 'main',
-    per_page: 100,
-  })
-  const superseded = openPulls.filter((candidate) =>
-    candidate.number !== pr.number &&
-    candidate.user?.login === 'dependabot[bot]' &&
-    candidate.labels.some((label) => label.name === 'milkdown-update') &&
-    new Date(candidate.created_at) < new Date(pr.created_at))
 
   for (const older of superseded) {
     await github.rest.issues.createComment({

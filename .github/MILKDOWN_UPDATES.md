@@ -2,8 +2,9 @@
 
 Dependabot opens a weekly pull request containing all available `@milkdown/*`
 updates, including major releases. When a replacement pull request is opened,
-the repository automation closes older open Milkdown update pull requests so
-there is only one current proposal to review.
+the repository automation runs after CI (with a daily fallback) and closes
+older open Milkdown update pull requests so there is only one current proposal
+to review.
 
 For the routine update pull request:
 

@@ -1,8 +1,12 @@
 name: Maintain Milkdown update PR
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, labeled]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,15 +19,10 @@ concurrency:
 jobs:
   summarize-and-deduplicate:
     name: Milkdown PR / Changelog and deduplication
-    if: >-
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.event.pull_request.base.ref == 'main' &&
-      contains(github.event.pull_request.labels.*.name, 'milkdown-update')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - name: Show changelog and close superseded update PRs
         uses: actions/github-script@v8
