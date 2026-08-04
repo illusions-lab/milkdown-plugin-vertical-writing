@@ -102,7 +102,7 @@ test('renders version links, a major warning, and embedded upstream notes', asyn
   assert.match(body, /compare\/v7\.21\.3\.\.\.v8\.0\.0/)
 })
 
-test('updates one summary and closes only older matching Dependabot PRs', async () => {
+test('maintains the newest summary and closes all older matching Dependabot PRs', async () => {
   const updates = []
   const createdComments = []
   const baseLock = JSON.stringify(lockfile({ '@milkdown/core': '7.21.3' }))
@@ -143,9 +143,25 @@ test('updates one summary and closes only older matching Dependabot PRs', async 
             labels: [{ name: 'milkdown-update' }],
           },
           {
+            number: 20,
+            created_at: '2026-02-01T00:00:00Z',
+            user: { login: 'dependabot[bot]' },
+            labels: [{ name: 'milkdown-update' }],
+            base: { sha: 'old-base-sha' },
+            head: { sha: 'old-head-sha' },
+          },
+          {
             number: 30,
             created_at: '2026-03-01T00:00:00Z',
             user: { login: 'dependabot[bot]' },
+            labels: [{ name: 'milkdown-update' }],
+            base: { sha: 'base-sha' },
+            head: { sha: 'head-sha' },
+          },
+          {
+            number: 40,
+            created_at: '2026-04-01T00:00:00Z',
+            user: { login: 'someone-else' },
             labels: [{ name: 'milkdown-update' }],
           },
         ]
@@ -158,14 +174,7 @@ test('updates one summary and closes only older matching Dependabot PRs', async 
     github,
     context: {
       repo: { owner: 'illusions-lab', repo: 'milkdown-plugin-vertical-writing' },
-      payload: {
-        pull_request: {
-          number: 20,
-          created_at: '2026-02-01T00:00:00Z',
-          base: { sha: 'base-sha' },
-          head: { sha: 'head-sha' },
-        },
-      },
+      payload: {},
     },
     core: { notice: () => {} },
   })
@@ -173,8 +182,24 @@ test('updates one summary and closes only older matching Dependabot PRs', async 
   assert.equal(updates.filter(([kind]) => kind === 'comment').length, 1)
   assert.deepEqual(
     updates.filter(([kind]) => kind === 'pull').map(([, input]) => input.pull_number),
-    [10],
+    [20, 10],
   )
-  assert.equal(createdComments.length, 1)
-  assert.equal(createdComments[0].issue_number, 10)
+  assert.deepEqual(createdComments.map((comment) => comment.issue_number), [20, 10])
+})
+
+test('does nothing when no matching update PR is open', async () => {
+  let contentReads = 0
+  const listPulls = Symbol('listPulls')
+  await run({
+    github: {
+      rest: {
+        pulls: { list: listPulls },
+        repos: { getContent: async () => { contentReads += 1 } },
+      },
+      paginate: async () => [],
+    },
+    context: { repo: { owner: 'illusions-lab', repo: 'milkdown-plugin-vertical-writing' } },
+    core: { notice: () => {} },
+  })
+  assert.equal(contentReads, 0)
 })
